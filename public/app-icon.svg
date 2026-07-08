@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <!-- Rounded elegant background -->
+  <rect width="512" height="512" rx="128" fill="#0f172a"/>
+  
+  <!-- Subtle glowing steel ring -->
+  <circle cx="256" cy="256" r="210" stroke="#3b82f6" stroke-width="8" opacity="0.4"/>
+  <circle cx="256" cy="256" r="190" stroke="#10b981" stroke-width="4" stroke-dasharray="16 12" opacity="0.6"/>
+
+  <!-- Safety Shield -->
+  <path d="M256 100 C180 120, 140 160, 140 240 C140 340, 256 412, 256 412 C256 412, 372 340, 372 240 C372 160, 332 120, 256 100 Z" fill="url(#shieldGrad)" />
+
+  <!-- Clean Safety Cross inside -->
+  <path d="M236 170 H276 V226 H332 V266 H276 V322 H236 V266 H180 V226 H236 Z" fill="#ffffff" />
+
+  <defs>
+    <linearGradient id="shieldGrad" x1="140" y1="100" x2="372" y2="412" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+</svg>

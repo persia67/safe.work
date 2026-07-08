@@ -82,7 +82,7 @@ jobs:
           if [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.json ]; then
             cat > capacitor.config.json <<'EOF'
           {
-            "appId": "app.lovable.5676bf29ede94dec862a5bf064a532ac",
+            "appId": "com.danielsteel.hsemanagement",
             "appName": "HSE Management",
             "webDir": "dist"
           }
