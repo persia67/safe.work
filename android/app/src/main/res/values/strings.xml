@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">HSE Management</string>
+    <string name="title_activity_main">HSE Management</string>
+    <string name="package_name">com.danielsteel.hsemanagement</string>
+    <string name="custom_url_scheme">com.danielsteel.hsemanagement</string>
+</resources>
