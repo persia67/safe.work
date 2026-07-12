@@ -13,15 +13,32 @@ export interface PendingOperation {
 
 class OfflineStorage {
   private db: IDBDatabase | null = null;
+  private initPromise: Promise<IDBDatabase> | null = null;
 
-  async init(): Promise<void> {
-    return new Promise((resolve, reject) => {
+  async init(): Promise<IDBDatabase> {
+    if (this.initPromise) return this.initPromise;
+
+    this.initPromise = new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-      request.onerror = () => reject(request.error);
+      request.onerror = () => {
+        this.db = null;
+        this.initPromise = null;
+        reject(request.error);
+      };
       request.onsuccess = () => {
-        this.db = request.result;
-        resolve();
+        const db = request.result;
+        db.onclose = () => {
+          this.db = null;
+          this.initPromise = null;
+        };
+        db.onversionchange = () => {
+          db.close();
+          this.db = null;
+          this.initPromise = null;
+        };
+        this.db = db;
+        resolve(db);
       };
 
       request.onupgradeneeded = (event) => {
@@ -52,11 +69,34 @@ class OfflineStorage {
         });
       };
     });
+
+    return this.initPromise;
+  }
+
+  private async getDB(): Promise<IDBDatabase> {
+    if (this.db) return this.db;
+    return this.init();
+  }
+
+  private async getTransaction(storeNames: string[], mode: IDBTransactionMode, retryCount = 1): Promise<IDBTransaction> {
+    const db = await this.getDB();
+    try {
+      return db.transaction(storeNames, mode);
+    } catch (err: any) {
+      const isClosing = err?.name === 'InvalidStateError' || 
+                        err?.message?.toLowerCase().includes('closing') || 
+                        err?.message?.toLowerCase().includes('closed');
+      if (isClosing && retryCount > 0) {
+        this.db = null;
+        this.initPromise = null;
+        await this.init();
+        return this.getTransaction(storeNames, mode, retryCount - 1);
+      }
+      throw err;
+    }
   }
 
   async addPendingOperation(operation: Omit<PendingOperation, 'id' | 'timestamp' | 'synced'>): Promise<void> {
-    if (!this.db) await this.init();
-
     const pendingOp: PendingOperation = {
       ...operation,
       id: crypto.randomUUID(),
@@ -64,8 +104,8 @@ class OfflineStorage {
       synced: false
     };
 
+    const transaction = await this.getTransaction(['pending_operations'], 'readwrite');
     return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction(['pending_operations'], 'readwrite');
       const store = transaction.objectStore('pending_operations');
       const request = store.add(pendingOp);
 
@@ -75,10 +115,8 @@ class OfflineStorage {
   }
 
   async getPendingOperations(): Promise<PendingOperation[]> {
-    if (!this.db) await this.init();
-
+    const transaction = await this.getTransaction(['pending_operations'], 'readonly');
     return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction(['pending_operations'], 'readonly');
       const store = transaction.objectStore('pending_operations');
       const request = store.getAll();
 
@@ -92,10 +130,8 @@ class OfflineStorage {
   }
 
   async markOperationSynced(id: string): Promise<void> {
-    if (!this.db) await this.init();
-
+    const transaction = await this.getTransaction(['pending_operations'], 'readwrite');
     return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction(['pending_operations'], 'readwrite');
       const store = transaction.objectStore('pending_operations');
       const request = store.delete(id);
 
@@ -105,10 +141,8 @@ class OfflineStorage {
   }
 
   async cacheData(table: string, data: any[]): Promise<void> {
-    if (!this.db) await this.init();
-
+    const transaction = await this.getTransaction([table], 'readwrite');
     return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction([table], 'readwrite');
       const store = transaction.objectStore(table);
       
       store.clear();
@@ -121,10 +155,8 @@ class OfflineStorage {
   }
 
   async getCachedData(table: string): Promise<any[]> {
-    if (!this.db) await this.init();
-
+    const transaction = await this.getTransaction([table], 'readonly');
     return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction([table], 'readonly');
       const store = transaction.objectStore(table);
       const request = store.getAll();
 
@@ -134,10 +166,8 @@ class OfflineStorage {
   }
 
   async addCachedItem(table: string, item: any): Promise<void> {
-    if (!this.db) await this.init();
-
+    const transaction = await this.getTransaction([table], 'readwrite');
     return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction([table], 'readwrite');
       const store = transaction.objectStore(table);
       const request = store.put(item);
 
@@ -147,10 +177,8 @@ class OfflineStorage {
   }
 
   async removeCachedItem(table: string, id: string): Promise<void> {
-    if (!this.db) await this.init();
-
+    const transaction = await this.getTransaction([table], 'readwrite');
     return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction([table], 'readwrite');
       const store = transaction.objectStore(table);
       const request = store.delete(id);
 

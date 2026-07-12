@@ -47,23 +47,59 @@ function openDB(): Promise<IDBDatabase> {
         }
       }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onclose = () => {
+        dbPromise = null;
+      };
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      dbPromise = null;
+      reject(req.error);
+    };
   });
   return dbPromise;
 }
 
-async function tx<T>(table: string, mode: IDBTransactionMode, fn: (store: IDBObjectStore) => T | Promise<T>): Promise<T> {
-  const db = await openDB();
-  return new Promise<T>((resolve, reject) => {
+async function tx<T>(table: string, mode: IDBTransactionMode, fn: (store: IDBObjectStore) => T | Promise<T>, retryCount = 1): Promise<T> {
+  let db: IDBDatabase;
+  try {
+    db = await openDB();
+  } catch (err) {
+    dbPromise = null;
+    throw err;
+  }
+
+  try {
     const t = db.transaction(table, mode);
     const store = t.objectStore(table);
-    let result: any;
-    Promise.resolve(fn(store)).then((r) => { result = r; }).catch(reject);
-    t.oncomplete = () => resolve(result);
-    t.onerror = () => reject(t.error);
-    t.onabort = () => reject(t.error);
-  });
+    return new Promise<T>((resolve, reject) => {
+      let result: any;
+      Promise.resolve(fn(store)).then((r) => { result = r; }).catch(reject);
+      t.oncomplete = () => resolve(result);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error);
+    });
+  } catch (err: any) {
+    const isClosing = err?.name === 'InvalidStateError' || 
+                      err?.message?.toLowerCase().includes('closing') || 
+                      err?.message?.toLowerCase().includes('closed');
+    if (isClosing && retryCount > 0) {
+      dbPromise = null;
+      try {
+        db.close();
+      } catch (e) {
+        // Ignore connection close errors
+      }
+      return tx(table, mode, fn, retryCount - 1);
+    }
+    throw err;
+  }
 }
 
 function reqToPromise<T>(req: IDBRequest<T>): Promise<T> {
