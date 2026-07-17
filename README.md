@@ -1,73 +1,119 @@
-# Welcome to your Lovable project
+# 🛡️ سیستم جامع مدیریت بهداشت، ایمنی و محیط زیست (HSE) — گروه صنعتی دانیال استیل
+> **HSE Management System - Danial Steel Group**
 
-## Project info
+سیستم جامع مدیریت HSE دانیال استیل، یک نرم‌افزار یکپارچه، مدرن و چندسکویی (Multi-Platform) است که به منظور مکانیزه‌سازی تمامی فرآیندهای بهداشت شغلی، ایمنی صنعتی و محیط زیست در کارخانجات و کارگاه‌های تولیدی گروه صنعتی دانیال استیل طراحی و پیاده‌سازی شده است. این نرم‌افزار با تکیه بر معماری آفلاین‌اول (Offline-First) تضمین می‌کند که کارکنان ایمنی در محیط‌های کارگاهی فاقد اینترنت نیز بتوانند به ثبت اطلاعات و مدیریت مخاطرات بپردازند.
 
-**URL**: https://lovable.dev/projects/5676bf29-ede9-4dec-862a-5bf064a532ac
+---
 
-## How can I edit this code?
+## 🚀 ویژگی‌ها و ماژول‌های اصلی سیستم (Core Modules)
 
-There are several ways of editing your application.
+### ۱. داشبورد مدیریتی و آنالیز هوشمند (Executive Dashboard)
+* **شاخص‌های کلیدی عملکرد (KPIs):** نمایش آنلاین ضریب تکرار حادثه (FR)، ضریب شدت حادثه (SR)، درصد پیشرفت اقدامات اصلاحی و تعداد مجوزهای کار فعال.
+* **تحلیل‌های آماری پویا:** نمودارهای توزیع زمانی حوادث بر اساس شیفت کاری، کانون‌های حادثه‌خیز کارخانه و وضعیت سلامت کارکنان با امکان فیلترینگ پیشرفته.
 
-**Use Lovable**
+### ۲. ماژول هوشمند مدیریت ریسک و ارزیابی مخاطرات (Risk Assessment Engine)
+* **پشتیبانی از متدهای استاندارد بین‌المللی:**
+  * **JSA (ارزیابی ایمنی شغل):** آنالیز مرحله به مرحله وظایف شغلی و شناسایی خطرات احتمالی.
+  * **BowTie (پاپیونی):** تحلیل بصری علت و معلول حوادث بزرگ به همراه موانع کنترلی (Barriers).
+  * **HAZOP / LOPA:** تحلیل لایه‌های حفاظتی و انحرافات فرآیندی در خطوط تولید فولاد.
+  * **FMEA / What-If:** شناسایی حالت‌های خرابی تجهیزات و مخاطرات پیش‌بینی نشده.
+* **ماتریس ریسک پویا:** محاسبه خودکار سطح ریسک (قبل و بعد از اقدامات اصلاحی) بر اساس شدت اثر و احتمال وقوع.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/5676bf29-ede9-4dec-862a-5bf064a532ac) and start prompting.
+### ۳. صدور و چرخه مجوز کار (Permit to Work - PTW)
+* **انواع مجوزها:** صدور مجوزهای کار سرد (Cold Work)، کار گرم (Hot Work)، ورود به فضاهای بسته، کار در ارتفاع و کارهای برقی.
+* **چک‌لیست‌های پیش‌نیاز ایمنی:** بررسی خودکار و الزام به تایید پیش‌شرط‌ها قبل از مجاز شدن کار.
+* **گردش کار تاییدات (Approval Workflow):** ثبت امضای دیجیتال ناظر عملیات، سرپرست کارگاه و افسر HSE با ثبت دقیق برچسب‌های زمانی.
 
-Changes made via Lovable will be committed automatically to this repo.
+### ۴. ثبت، ردیابی و تحلیل حوادث و شبه‌حوادث (Incident & Near-Miss Management)
+* **گزارش‌دهی سریع کارگاهی:** امکان ثبت سریع حوادث جرحی، خسارت مالی، زیست‌محیطی و شبه‌حوادث (Near-Miss) به همراه بارگذاری تصاویر.
+* **تحلیل ریشه‌ای (Root Cause Analysis - RCA):** متدولوژی ۵ چرا (5 Whys) و نمودار استخوان ماهی (Ishikawa) برای پیشگیری از تکرار حوادث.
+* **پیگیری اقدامات اصلاحی و پیشگیرانه (CAPA):** تعریف اقدامات به همراه مسئول پیگیری و ضرب‌الاجل زمانی.
 
-**Use your preferred IDE**
+### ۵. پرونده بهداشت شغلی و معاینات دوره‌ای (Occupational Health & Medical Exams)
+* **پرونده سلامت الکترونیک:** ثبت معاینات قبل از استخدام و ادواری پرسنل (شنوایی‌سنجی، بینایی‌سنجی، ریه و تست‌های خونی).
+* **پایش عوامل زیان‌آور محیط کار:** ثبت مواجهه فردی کارکنان با نویز، لرزش، گرد و غبار فولاد و گازهای شیمیایی.
+* **سیستم هشدار تداخل شغلی:** هشدار خودکار در صورت عدم تناسب وضعیت فیزیکی یا پزشکی کارگر با شغل محول شده.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### ۶. آموزش، صلاحیت‌ها و ارتقای فرهنگ ایمنی (Safety Training & Campaigns)
+* **تقویم آموزشی:** برنامه‌ریزی دوره‌های ایمنی کار در ارتفاع، ایمنی گازها، کپسول‌های آتش‌نشانی و کمک‌های اولیه.
+* **کارنامه‌ صلاحیت پرسنل:** رهگیری مدارک گذرانده شده و هشدارهای سررسید انقضای دوره‌های الزامی.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+### ۷. هوش مصنوعی همیار HSE (HSE AI Assistant)
+* **دسترسی سریع به آیین‌نامه‌ها:** مجهز به موتور هوش مصنوعی جهت پاسخ به سوالات فنی ایمنی بر اساس استانداردهای وزارت کار ایران و OSHA.
+* **پیشنهاد اقدامات کنترلی:** کمک به افسران ایمنی در تدوین چک‌لیست‌های اختصاصی و اقدامات پیشگیرانه بلافاصله پس از تعریف سناریوی کاری.
 
-Follow these steps:
+---
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+## 🛠️ مشخصات فنی و معماری نرم‌افزار (Technical Architecture)
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```
+┌────────────────────────────────────────────────────────┐
+│                      Client App                        │
+│  (React 18 + Vite + Tailwind CSS + Lucide Icons)        │
+├───────────────────────────┬────────────────────────────┤
+│     Online Mode           │        Offline Mode        │
+│    (REST API Sync)        │    (IndexedDB/Local DB)    │
+│            │              │             │              │
+└────────────┼──────────────┴─────────────┼──────────────┘
+             ▼                            ▼
+┌───────────────────────────┐    ┌───────────────────────┐
+│     Remote Server         │    │  Offline Sync Manager │
+│ (Express.js / Postgres)   │    │  (Chronological Queue)│
+└───────────────────────────┘    └───────────────────────┘
 ```
 
-**Edit a file directly in GitHub**
+### فناوری‌های کلیدی:
+* **UI/UX مدرن:** پیاده‌سازی شده با **React 18**، **Vite**، فریم‌ورک استایل‌دهی **Tailwind CSS** و انیمیشن‌های روان **motion**.
+* **معماری آفلاین‌اول (Offline-First):**
+  * ذخیره‌سازی محلی داده‌ها در مرورگر/دستگاه با استفاده از **LocalDB (IndexedDB)**.
+  * یکپارچه‌ساز اختصاصی **SyncManager** با صف‌بندی زمانی اقدامات (Chronological Queue) به محض وصل شدن مجدد به شبکه.
+  * ثبت آفلاین حوادث، پِرمیت‌ها و کارهای ارزیابی ریسک بدون کوچکترین قطعی در عملکرد برنامه.
+* **پشتیبانی بومی چندسکویی (Multi-Platform Native Support):**
+  * **نسخه وب (Web PWA):** مجهز به Service Worker جهت کش کردن تصاویر، فایل‌ها و آیکون‌ها برای لود آنی و بدون اینترنت.
+  * **نسخه دسکتاپ ویندوز:** پکیج شده با **Electron** با دو خروجی Installer و Portable.
+  * **نسخه موبایل اندروید:** پکیج شده با **Capacitor** با امضای امن و آماده استفاده در تبلت‌ها و گوشی‌های صنعتی کارگاه.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+---
 
-**Use GitHub Codespaces**
+## 📦 راهنمای ارتقا و انتشار نسخه‌های جدید (Release Guide)
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+سیستم به گونه‌ای تنظیم شده است که فرآیند کامپایل و خروجی گرفتن نسخه‌های مختلف به صورت کاملاً خودکار و هوشمند از طریق **GitHub Actions** انجام می‌شود.
 
-## What technologies are used for this project?
+### مراحل تغییر ورژن و انتشار نسخه جدید:
 
-This project is built with:
+۱. **تغییر نسخه در پکیج اصلی:**
+   فایل `package.json` را باز کرده و فیلد `"version"` را ارتقا دهید (برای مثال از `"1.0.0"` به `"1.0.1"`):
+   ```json
+   {
+     "name": "vite_react_shadcn_ts",
+     "version": "1.0.1",
+     ...
+   }
+   ```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+۲. **ارسال تغییرات به مخزن گیت‌هاب (Push / Pull Request):**
+   تغییرات خود را کامیت کرده و روی برنچ اصلی (`main` یا `master`) پوش کنید:
+   ```bash
+   git add package.json
+   git commit -m "Bump version to 1.0.1 and include new HSE icon"
+   git push origin main
+   ```
 
-## How can I deploy this project?
+۳. **گردش کار خودکار GitHub Actions:**
+   به محض پوش شدن تغییرات نسخه، پایپ‌لاین گیت‌هاب فعال شده و مراحل زیر را طی می‌کند:
+   * **تست و لینت:** ارزیابی صحت کدها و نبود خطا.
+   * **کامپایل وب:** بیلد بهینه فایل‌های استاتیک وب و آپدیت کش وب اپلیکیشن.
+   * **کامپایل ویندوز دسکتاپ:** کامپایل و بسته‌بندی فایل‌های خروجی ویندوز در دو فرمت زیر:
+     * 🖥️ **نسخه نصبی ویندوز (Windows Installer):** فایل نصبی استاندارد با تعریف خودکار میانبر روی دسکتاپ و آیکون رسمی برنامه.
+     * 📦 **نسخه پرتابل (Windows Portable):** خروجی تک‌فایلی مستقل بدون نیاز به نصب جهت اجرای آنی.
+   * **کامپایل اندروید:** تولید بومی خروجی **Android APK** امضا شده و بهینه‌سازی شده برای موبایل.
+   * **انتشار خودکار (Draft/Publish Release):** آپلود تمام فایل‌های کامپایل شده در قالب یک Release جدید به همراه درج آیکون آیکون طراحی شده برای هر پلتفرم به صورت ضمیمه.
 
-Simply open [Lovable](https://lovable.dev/projects/5676bf29-ede9-4dec-862a-5bf064a532ac) and click on Share -> Publish.
+---
 
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+## 🎨 راهنمای آیکون جدید برنامه
+آیکون اختصاصی طراحی شده برای **مدیریت HSE دانیال استیل** شامل نماد شیلد ایمنی سبز رنگ به همراه صلیب سفید ایمنی در مرکز و حلقه ممتد درخشان صنعتی فولاد است. این آیکون هم‌اکنون در موارد زیر پیکربندی شده است:
+* نمایش در منوی استارت و دسکتاپ ویندوز پس از نصب نسخه دسکتاپ.
+* آیکون رسمی اپلیکیشن بومی اندروید در صفحه اصلی تلفن همراه.
+* میانبر و آیکون راه‌اندازی (Splash Screen & Launcher) در نسخه وب PWA.
+* فاوآیکون (Favicon) مرورگرها در تمام دستگاه‌ها.
