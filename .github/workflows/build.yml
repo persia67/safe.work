@@ -40,9 +40,35 @@ jobs:
         shell: bash
         run: |
           mkdir -p win-output
-          # Copy the compiled installer and rename it cleanly
-          cp dist-electron/*.exe win-output/HSE-Management-Windows-Installer.exe || cp dist-electron/*_setup.exe win-output/HSE-Management-Windows-Installer.exe || cp dist-electron/*.exe win-output/HSE-Management-Windows-Installer.exe
+          echo "All compiled files in dist-electron:"
+          ls -lh dist-electron/ || true
+          
+          # Find installer (usually contains 'Setup' or 'setup')
+          INSTALLER=$(find dist-electron -maxdepth 1 -name "*Setup*.exe" -o -name "*setup*.exe" -o -name "*Installer*.exe" | head -n 1)
+          if [ -n "$INSTALLER" ]; then
+            echo "Found Installer: $INSTALLER"
+            cp "$INSTALLER" win-output/HSE-Management-Windows-Installer.exe
+          else
+            # fallback if not distinguished by name, grab the largest .exe
+            LARGEST_EXE=$(find dist-electron -maxdepth 1 -name "*.exe" -printf "%s %p\n" | sort -nr | head -n 1 | awk '{print $2}')
+            if [ -n "$LARGEST_EXE" ]; then
+              echo "Fallback: Using largest exe as Installer: $LARGEST_EXE"
+              cp "$LARGEST_EXE" win-output/HSE-Management-Windows-Installer.exe
+            fi
+          fi
+          
+          # Find portable (usually does not contain Setup, setup, or Installer)
+          PORTABLE=$(find dist-electron -maxdepth 1 -name "*.exe" ! -name "*Setup*" ! -name "*setup*" ! -name "*Installer*" | head -n 1)
+          if [ -n "$PORTABLE" ]; then
+            echo "Found Portable: $PORTABLE"
+            cp "$PORTABLE" win-output/HSE-Management-Windows-Portable.exe
+          else
+            echo "Portable exe not found or matches installer. Skipping explicit portable copy."
+          fi
+          
           cp dist-electron/*.blockmap win-output/ || true
+          echo "Renamed files in win-output:"
+          ls -lh win-output/
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
@@ -172,6 +198,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Extract App Version
+        id: get_version
+        run: |
+          VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('package.json', 'utf8')).version)")
+          echo "VERSION=v$VERSION" >> $GITHUB_ENV
+          echo "APP_VERSION=v$VERSION" >> $GITHUB_OUTPUT
+
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
@@ -187,18 +220,22 @@ jobs:
       - name: Create / update release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: HSE Management — Build ${{ github.run_number }}
+          tag_name: ${{ env.VERSION }}
+          name: HSE Management System — ${{ env.VERSION }}
           body: |
-            نسخه جدید و پکیج‌های نصبی برنامه با موفقیت کامپایل و منتشر شدند.
+            نسخه جدید برنامه با موفقیت کامپایل و منتشر شد.
+
+            **نسخه منتشر شده:** `${{ env.VERSION }}`
             
             **تغییرات:**
-            - بهینه‌سازی کدهای بخش مدیریت کاربران و تعریف کاربر جدید.
-            - اصلاح و اصلاح رده‌های دسترسی ماژول‌ها و ماتریس دسترسی نقش‌ها.
-            - بهبود ظاهری بخش‌های مختلف به همراه افکت‌های زیباتر و کارت مشخصات ورود خیره‌کننده.
+            - طراحی و ساخت آیکون فوق‌العاده مدرن و اختصاصی مدیریت ایمنی و بهداشت (HSE).
+            - به‌روزرسانی و اعمال آیکون جدید در تمامی پلتفرم‌ها (ویندوز، اندروید و نسخه وب).
+            - تنظیم کامپایل خودکار و دستی نسخه نصبی ویندوز، نسخه پرتابل دسکتاپ و نسخه اندروید بر اساس ورژن درج شده در `package.json`.
+            - حل مشکل خطای مسیریابی در ورود اول برنامه دسکتاپ.
             
             **لینک‌های دانلود مستقیم نسخه جدید:**
             - 🖥️ **نسخه ویندوز (ویندوز اینستالر):** `HSE-Management-Windows-Installer.exe`
+            - 📦 **نسخه ویندوز پرتابل (بدون نیاز به نصب):** `HSE-Management-Windows-Portable.exe`
             - 📱 **نسخه اندروید (برنامه موبایل):** `HSE-Management-Android.apk`
             
             *توجه: نسخه اندروید به طور خودکار امضا (Sign) شده و آماده نصب روی تلفن همراه است.*
