@@ -4,7 +4,8 @@
 //
 // The adapter keeps a shadow copy in IndexedDB for offline reads.
 
-import { putRow, getAll } from './localDB.helpers';
+import { putRow, getAll, updateRow, deleteRow } from './localDB.helpers';
+import { offlineStorage } from './offlineStorage';
 
 const BASE = (import.meta as any).env?.VITE_SERVER_URL || '';
 export const REMOTE_ENABLED = !!BASE;
@@ -69,7 +70,7 @@ export class RemoteQuery {
       if (this.mode === 'select') {
         const rows = await req(path + this.query());
         // shadow cache
-        try { for (const r of rows || []) await putRow(this.table, r); } catch {}
+        try { for (const r of rows || []) await putRow(this.table, r); } catch { /* ignore shadow cache error */ }
         return { data: this.wantSingle ? (rows?.[0] ?? null) : rows, error: null };
       }
       if (this.mode === 'insert') {
@@ -80,21 +81,124 @@ export class RemoteQuery {
       }
       if (this.mode === 'update') {
         const saved = await req(path + this.query(), { method: 'PATCH', body: JSON.stringify(this.payload) });
+        // shadow cache update
+        try {
+          let localRows = await getAll(this.table);
+          for (const f of this.filters) {
+            if (f.op === 'eq') localRows = localRows.filter((r) => r[f.col] === f.val);
+            else if (f.op === 'neq') localRows = localRows.filter((r) => r[f.col] !== f.val);
+            else if (f.op === 'in') localRows = localRows.filter((r) => Array.isArray(f.val) && f.val.includes(r[f.col]));
+          }
+          for (const r of localRows) {
+            await updateRow(this.table, r.id, this.payload);
+          }
+        } catch { /* ignore shadow cache update error */ }
         return { data: saved, error: null };
       }
       if (this.mode === 'delete') {
         await req(path + this.query(), { method: 'DELETE' });
+        // shadow cache delete
+        try {
+          let localRows = await getAll(this.table);
+          for (const f of this.filters) {
+            if (f.op === 'eq') localRows = localRows.filter((r) => r[f.col] === f.val);
+            else if (f.op === 'neq') localRows = localRows.filter((r) => r[f.col] !== f.val);
+            else if (f.op === 'in') localRows = localRows.filter((r) => Array.isArray(f.val) && f.val.includes(r[f.col]));
+          }
+          for (const r of localRows) {
+            await deleteRow(this.table, r.id);
+          }
+        } catch { /* ignore shadow cache delete error */ }
         return { data: null, error: null };
       }
       return { data: null, error: { message: 'unknown mode' } };
     } catch (e: any) {
-      // Fallback to local read on network failure
+      // Fallback to local execution and queue on network failure
       if (this.mode === 'select') {
         try {
           const local = await getAll(this.table);
           return { data: this.wantSingle ? (local[0] ?? null) : local, error: null };
-        } catch {}
+        } catch { /* ignore local read error */ }
       }
+      
+      if (this.mode === 'insert') {
+        try {
+          const rows = Array.isArray(this.payload) ? this.payload : [this.payload];
+          const saved: any[] = [];
+          for (const r of rows) {
+            const rowWithId = { id: r.id || crypto.randomUUID(), ...r };
+            await putRow(this.table, rowWithId);
+            saved.push(rowWithId);
+          }
+          await offlineStorage.addPendingOperation({
+            table: this.table,
+            operation: 'insert',
+            data: this.payload,
+          });
+          return { data: this.wantSingle ? saved[0] : saved, error: null };
+        } catch (localErr: any) {
+          return { data: null, error: { message: `Local save failed: ${localErr?.message || String(localErr)}` } };
+        }
+      }
+
+      if (this.mode === 'update') {
+        try {
+          let localRows = await getAll(this.table);
+          for (const f of this.filters) {
+            if (f.op === 'eq') {
+              localRows = localRows.filter((r) => r[f.col] === f.val);
+            } else if (f.op === 'neq') {
+              localRows = localRows.filter((r) => r[f.col] !== f.val);
+            } else if (f.op === 'in') {
+              localRows = localRows.filter((r) => Array.isArray(f.val) && f.val.includes(r[f.col]));
+            }
+          }
+          
+          const saved: any[] = [];
+          for (const r of localRows) {
+            const u = await updateRow(this.table, r.id, this.payload);
+            if (u) saved.push(u);
+          }
+          
+          await offlineStorage.addPendingOperation({
+            table: this.table,
+            operation: 'update',
+            data: { query: this.query(), payload: this.payload },
+          });
+          return { data: this.wantSingle ? saved[0] ?? null : saved, error: null };
+        } catch (localErr: any) {
+          return { data: null, error: { message: `Local update failed: ${localErr?.message || String(localErr)}` } };
+        }
+      }
+
+      if (this.mode === 'delete') {
+        try {
+          let localRows = await getAll(this.table);
+          for (const f of this.filters) {
+            if (f.op === 'eq') {
+              localRows = localRows.filter((r) => r[f.col] === f.val);
+            } else if (f.op === 'neq') {
+              localRows = localRows.filter((r) => r[f.col] !== f.val);
+            } else if (f.op === 'in') {
+              localRows = localRows.filter((r) => Array.isArray(f.val) && f.val.includes(r[f.col]));
+            }
+          }
+          
+          for (const r of localRows) {
+            await deleteRow(this.table, r.id);
+          }
+          
+          await offlineStorage.addPendingOperation({
+            table: this.table,
+            operation: 'delete',
+            data: { query: this.query() },
+          });
+          return { data: localRows, error: null };
+        } catch (localErr: any) {
+          return { data: null, error: { message: `Local delete failed: ${localErr?.message || String(localErr)}` } };
+        }
+      }
+
       return { data: null, error: { message: e?.message || 'network error' } };
     }
   }

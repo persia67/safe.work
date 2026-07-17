@@ -87,7 +87,66 @@ const HSEManagementPanel = () => {
   const { isOnline, pendingCount, syncNow } = useOfflineSync();
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [userRole, setUserRole] = useState<string>('viewer');
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    if (tabParam) return tabParam;
+    const hash = window.location.hash.replace('#', '');
+    if (hash) return hash;
+    return 'dashboard';
+  });
+
+  // Sync activeTab with URL search params so deep linking works beautifully
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') !== activeTab) {
+      params.set('tab', activeTab);
+      const newUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
+      window.history.replaceState({ path: newUrl }, '', newUrl);
+    }
+  }, [activeTab]);
+
+  // Preload all heavy lazy components sequentially to populate service worker cache for offline availability
+  useEffect(() => {
+    if (navigator.onLine) {
+      const preload = () => {
+        const runner = (window as any).requestIdleCallback || ((cb: () => void) => setTimeout(cb, 2000));
+        runner(() => {
+          const imports = [
+            () => import('./DashboardContent'),
+            () => import('./AnalyticsContent'),
+            () => import('./HealthExaminationsContent'),
+            () => import('./EditableSettingsContent'),
+            () => import('./SafetyTrainingContent'),
+            () => import('./EnhancedRiskAssessmentContent'),
+            () => import('./HSEAIChat'),
+            () => import('./UserManagementContent'),
+            () => import('./OrganizationManagementContent'),
+            () => import('./PermissionsMatrix'),
+            () => import('./ThemeLanguageToggle')
+          ];
+          
+          imports.reduce((promise, nextImport) => {
+            return promise.then(() => {
+              return new Promise<void>((resolve) => {
+                setTimeout(() => {
+                  nextImport().catch(() => {});
+                  resolve();
+                }, 1000);
+              });
+            });
+          }, Promise.resolve());
+        });
+      };
+
+      if (document.readyState === 'complete') {
+        preload();
+      } else {
+        window.addEventListener('load', preload);
+        return () => window.removeEventListener('load', preload);
+      }
+    }
+  }, []);
   const [showModal, setShowModal] = useState(false);
   const [modalType, setModalType] = useState('');
   const [modalData, setModalData] = useState<any>({});
