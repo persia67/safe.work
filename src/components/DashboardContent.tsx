@@ -10,6 +10,7 @@ interface DashboardContentProps {
   ergonomicAssessments: any[];
   workPermits: any[];
   healthExaminations: any[];
+  dailyReports?: any[];
 }
 
 const DashboardContent: React.FC<DashboardContentProps> = ({ 
@@ -17,7 +18,8 @@ const DashboardContent: React.FC<DashboardContentProps> = ({
   trainings, 
   ergonomicAssessments, 
   workPermits, 
-  healthExaminations 
+  healthExaminations,
+  dailyReports = []
 }) => {
   // Calculate real stats from data
   const activePermits = workPermits.filter(p => p.status === 'تایید شده' || p.status === 'در انتظار تایید').length;
@@ -85,8 +87,8 @@ const DashboardContent: React.FC<DashboardContentProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Safety KPIs (FSI / LTIFR / TRIR / SR / Near-Miss) */}
-      <SafetyKPICharts incidents={incidents} />
+      {/* Safety KPIs (FSI / LTIFR / TRIR / SR / Near-Miss / Audits) */}
+      <SafetyKPICharts incidents={incidents} dailyReports={dailyReports} />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

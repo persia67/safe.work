@@ -1125,6 +1125,7 @@ const HSEManagementPanel = () => {
                   ergonomicAssessments={ergonomicAssessments}
                   workPermits={workPermits}
                   healthExaminations={healthExaminations}
+                  dailyReports={dailyReports}
                 />
               </Suspense>
             )}
