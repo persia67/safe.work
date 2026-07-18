@@ -1,0 +1,14 @@
+# Treat jar files and other binaries explicitly as binary to prevent line ending corruption
+*.jar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.mp3 binary
+*.mp4 binary
+*.wav binary
+
+# Normalize text file line endings to LF on checkout
+* text=auto eol=lf

@@ -1,9 +1,9 @@
+@import 'react-persian-calendar-date-picker/lib/DatePicker.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Persian Calendar DatePicker Styles */
-@import 'react-persian-calendar-date-picker/lib/DatePicker.css';
 /* Fonts loaded via preconnect in index.html for better performance */
 
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
