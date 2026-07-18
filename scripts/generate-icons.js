@@ -55,12 +55,9 @@ async function main() {
 
     // 3. Generate Windows installer and favicons using png-to-ico
     console.log('Compiling Windows multi-resolution .ico files...');
-    // We pass the 256, 128 (closest is 144), 96, 64 (closest is 72), 48, 32, 16 size pngs
+    // We pass only standard Windows .ico resolutions: 256, 48, 32, 16
     const icoPngs = [
       imageCache[256],
-      imageCache[144],
-      imageCache[96],
-      imageCache[72],
       imageCache[48],
       imageCache[32],
       imageCache[16]
