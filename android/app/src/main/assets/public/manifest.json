@@ -2,27 +2,63 @@
   "name": "HSE Management System - Danial Steel",
   "short_name": "HSE Manager",
   "description": "سیستم مدیریت بهداشت، ایمنی و محیط زیست - گروه صنعتی دانیال استیل",
-  "start_url": "/",
+  "start_url": "/?utm_source=pwa",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "background_color": "#0f172a",
+  "theme_color": "#1e293b",
   "orientation": "portrait-primary",
   "dir": "rtl",
   "lang": "fa",
   "icons": [
     {
-      "src": "/placeholder.svg",
+      "src": "/icon.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/placeholder.svg",
+      "src": "/icon.png",
       "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
   ],
   "categories": ["productivity", "business"],
+  "shortcuts": [
+    {
+      "name": "ثبت حادثه جدید",
+      "short_name": "ثبت حادثه",
+      "description": "گزارش و ثبت سریع حادثه جدید در کارگاه",
+      "url": "/?tab=incidents",
+      "icons": [{ "src": "/icon.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "صدور مجوز کار (Permit)",
+      "short_name": "مجوز کار",
+      "description": "ثبت و صدور مجوزهای کار سرد و گرم",
+      "url": "/?tab=permits",
+      "icons": [{ "src": "/icon.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "ارزیابی ریسک جدید",
+      "short_name": "ارزیابی ریسک",
+      "description": "انجام ارزیابی ریسک و شناسایی مخاطرات",
+      "url": "/?tab=risk",
+      "icons": [{ "src": "/icon.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "گزارش روزانه HSE",
+      "short_name": "گزارش روزانه",
+      "description": "ثبت گزارش بازرسی و شرایط کارگاهی روز",
+      "url": "/?tab=reports",
+      "icons": [{ "src": "/icon.png", "sizes": "192x192" }]
+    }
+  ],
   "screenshots": []
 }

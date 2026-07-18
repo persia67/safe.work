@@ -8,7 +8,15 @@
 const VERSION = 'v4-local-first';
 const APP_CACHE = `hse-app-${VERSION}`;
 const ASSET_CACHE = `hse-assets-${VERSION}`;
-const PRECACHE_URLS = ['/', '/index.html', '/manifest.json', '/seed/seed.json'];
+const PRECACHE_URLS = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/seed/seed.json',
+  '/favicon.ico',
+  '/icon.png',
+  '/app-icon.svg'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

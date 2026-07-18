@@ -37,10 +37,12 @@ jobs:
             export CSC_KEY_PASSWORD="${{ secrets.CSC_KEY_PASSWORD }}"
           else
             echo "CSC_LINK not detected, skipping code signing"
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
           fi
           npm run electron:dist-win
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: false
 
       - name: Rename and Prepare Windows Artifact
         shell: bash
