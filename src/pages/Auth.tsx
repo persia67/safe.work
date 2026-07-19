@@ -75,6 +75,8 @@ const Auth = () => {
     iSaved: language === 'fa' ? 'کد را ذخیره کردم، ادامه' : 'I saved it, continue',
   };
 
+  const [isFirstRun, setIsFirstRun] = useState(false);
+
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (session) navigate('/');
@@ -82,6 +84,15 @@ const Auth = () => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) navigate('/');
     });
+    
+    // Check if system is empty (first run)
+    supabase.from('user_profiles').select('id').limit(1).then(({ data }) => {
+      if (!data || data.length === 0) {
+        setIsFirstRun(true);
+        setAuthMode('signup');
+      }
+    });
+
     return () => subscription.unsubscribe();
   }, [navigate]);
 
@@ -209,6 +220,7 @@ const Auth = () => {
 
   const getTitle = () => {
     if (issuedRecoveryCode) return t.recoveryTitle;
+    if (isFirstRun) return language === 'fa' ? 'راه‌اندازی اولیه سیستم' : 'System Initial Setup';
     switch (authMode) {
       case 'forgot-password': return t.forgotTitle;
       case 'signup': return t.signupTitle;
@@ -218,6 +230,7 @@ const Auth = () => {
 
   const getDescription = () => {
     if (issuedRecoveryCode) return t.recoveryWarn;
+    if (isFirstRun) return language === 'fa' ? 'اولین کاربری که ثبت نام کند، به عنوان مدیر سیستم (Admin) شناخته خواهد شد.' : 'The first user to sign up will be granted Administrator access.';
     switch (authMode) {
       case 'forgot-password': return t.forgotDesc;
       case 'signup': return t.signupDesc;

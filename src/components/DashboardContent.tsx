@@ -91,19 +91,20 @@ const DashboardContent: React.FC<DashboardContentProps> = ({
       <SafetyKPICharts incidents={incidents} dailyReports={dailyReports} />
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statsData.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <Card key={index} className="shadow-soft hover:shadow-medium transition-shadow">
-              <CardContent className="p-6">
+            <Card key={index} className="shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 bg-white/50 dark:bg-slate-800/50 backdrop-blur-xl border-white/20 dark:border-slate-700/50 overflow-hidden relative group">
+              <div className={`absolute top-0 right-0 w-32 h-32 bg-${stat.color}/10 rounded-full blur-3xl -mr-10 -mt-10 transition-all group-hover:bg-${stat.color}/20`} />
+              <CardContent className="p-6 relative z-10">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground">{stat.name}</p>
-                    <p className="text-2xl font-bold text-primary">{stat.value}</p>
+                    <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-1">{stat.name}</p>
+                    <p className="text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">{stat.value}</p>
                   </div>
-                  <div className={`w-12 h-12 rounded-lg bg-${stat.color}/10 flex items-center justify-center`}>
-                    <Icon className={`w-6 h-6 text-${stat.color}`} />
+                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br from-${stat.color}/20 to-${stat.color}/5 flex items-center justify-center shadow-inner`}>
+                    <Icon className={`w-7 h-7 text-${stat.color} drop-shadow-sm`} />
                   </div>
                 </div>
               </CardContent>
@@ -113,28 +114,30 @@ const DashboardContent: React.FC<DashboardContentProps> = ({
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="shadow-soft">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Card className="shadow-xl bg-white/50 dark:bg-slate-800/50 backdrop-blur-xl border-white/20 dark:border-slate-700/50">
+          <CardHeader className="pb-2 border-b border-slate-100 dark:border-slate-700/50">
+            <CardTitle className="flex items-center gap-3 text-lg font-bold text-slate-800 dark:text-white">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <TrendingUp className="w-5 h-5 text-primary" />
+              </div>
               روند حوادث ماهانه
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             <div className="h-80">
               {incidentTrendData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={incidentTrendData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <Tooltip />
-                    <Line type="monotone" dataKey="incidents" stroke="hsl(var(--hse-danger))" strokeWidth={2} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} dy={10} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} dx={-10} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} cursor={{ stroke: '#cbd5e1', strokeWidth: 1, strokeDasharray: '5 5' }} />
+                    <Line type="monotone" dataKey="incidents" stroke="hsl(var(--primary))" strokeWidth={4} dot={{ r: 4, fill: "hsl(var(--primary))", strokeWidth: 2, stroke: "#fff" }} activeDot={{ r: 6, strokeWidth: 0 }} />
                   </LineChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full flex items-center justify-center text-muted-foreground">
+                <div className="h-full flex items-center justify-center text-slate-400 font-medium">
                   داده‌ای برای نمایش وجود ندارد
                 </div>
               )}
@@ -142,27 +145,29 @@ const DashboardContent: React.FC<DashboardContentProps> = ({
           </CardContent>
         </Card>
 
-        <Card className="shadow-soft">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-primary" />
+        <Card className="shadow-xl bg-white/50 dark:bg-slate-800/50 backdrop-blur-xl border-white/20 dark:border-slate-700/50">
+          <CardHeader className="pb-2 border-b border-slate-100 dark:border-slate-700/50">
+            <CardTitle className="flex items-center gap-3 text-lg font-bold text-slate-800 dark:text-white">
+              <div className="p-2 bg-indigo-500/10 rounded-lg">
+                <BarChart3 className="w-5 h-5 text-indigo-500" />
+              </div>
               انواع حوادث
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             <div className="h-80">
               {incidentTypeData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={incidentTypeData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="type" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="count" fill="hsl(var(--primary))" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <XAxis dataKey="type" axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} dy={10} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b' }} dx={-10} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} cursor={{ fill: '#f1f5f9' }} />
+                    <Bar dataKey="count" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full flex items-center justify-center text-muted-foreground">
+                <div className="h-full flex items-center justify-center text-slate-400 font-medium">
                   داده‌ای برای نمایش وجود ندارد
                 </div>
               )}
@@ -172,25 +177,25 @@ const DashboardContent: React.FC<DashboardContentProps> = ({
       </div>
 
       {/* Recent Activities */}
-      <Card className="shadow-soft">
-        <CardHeader>
-          <CardTitle>فعالیت‌های اخیر</CardTitle>
+      <Card className="shadow-xl bg-white/50 dark:bg-slate-800/50 backdrop-blur-xl border-white/20 dark:border-slate-700/50 mb-10">
+        <CardHeader className="pb-2 border-b border-slate-100 dark:border-slate-700/50">
+          <CardTitle className="text-lg font-bold text-slate-800 dark:text-white">فعالیت‌های اخیر</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           <div className="space-y-4">
             {recentActivities.length > 0 ? (
               recentActivities.map((activity, index) => (
-                <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30">
-                  <div className={`w-2 h-2 rounded-full bg-hse-${activity.status}`}></div>
+                <div key={index} className="flex items-center gap-4 p-4 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition-shadow group">
+                  <div className={`w-3 h-3 rounded-full bg-${activity.status === 'success' ? 'emerald' : activity.status === 'warning' ? 'amber' : activity.status === 'danger' ? 'rose' : 'blue'}-500 shadow-[0_0_8px_rgba(0,0,0,0.2)] group-hover:scale-125 transition-transform`}></div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium">{activity.title}</p>
-                    <p className="text-xs text-muted-foreground">{activity.time}</p>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{activity.title}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">{activity.time}</p>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="text-center py-8 text-muted-foreground">
-                فعالیتی ثبت نشده است
+              <div className="text-center py-10 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                <p className="text-slate-400 font-medium">فعالیتی ثبت نشده است</p>
               </div>
             )}
           </div>

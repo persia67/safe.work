@@ -202,18 +202,23 @@ const HSEManagementPanel = () => {
           .select('role')
           .eq('user_id', user.id);
 
-        // If no role exists, assign default viewer role
+        // If no role exists, determine if this is the first user ever
         let role = 'viewer';
         if (!rolesError && roles && roles.length > 0) {
           role = roles[0].role;
         } else {
-          if (import.meta.env.DEV) console.warn('نقش کاربر یافت نشد، در حال تخصیص نقش پیش‌فرض...');
+          // Check if ANY roles exist in the system
+          const { data: allRoles } = await supabase.from('user_roles').select('id').limit(1);
+          const isFirstUserInSystem = !allRoles || allRoles.length === 0;
+          
+          role = isFirstUserInSystem ? 'admin' : 'viewer';
+          if (import.meta.env.DEV) console.warn(`نقش کاربر یافت نشد، در حال تخصیص نقش ${role}...`);
           
           await supabase
             .from('user_roles')
             .insert({
               user_id: user.id,
-              role: 'viewer'
+              role: role
             });
         }
 
@@ -984,36 +989,36 @@ const HSEManagementPanel = () => {
     <div className="min-h-screen bg-background text-foreground w-full" dir="rtl">
       <div className="flex w-full min-h-screen">
         {/* Enhanced Sidebar */}
-        <div className="hidden lg:block w-64 bg-gradient-to-b from-sidebar-background to-sidebar-background/95 border-l border-sidebar-border/50 h-screen fixed right-0 top-0 shadow-large z-30 backdrop-blur-sm">
-          {/* Header with gradient */}
-          <div className="p-6 border-b border-sidebar-border/30 bg-gradient-to-br from-sidebar-accent/20 to-transparent">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-primary via-hse-info to-hse-success rounded-xl flex items-center justify-center shadow-glow relative overflow-hidden group">
-                <div className="absolute inset-0 bg-gradient-to-br from-white/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <Shield className="w-6 h-6 text-white relative z-10 drop-shadow-md" />
+        <div className="hidden lg:flex flex-col w-64 bg-sidebar-background/80 backdrop-blur-2xl border-l border-white/10 h-screen fixed right-0 top-0 shadow-2xl z-30">
+          {/* Header */}
+          <div className="p-6 border-b border-white/5 bg-gradient-to-br from-sidebar-accent/10 to-transparent">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden group">
+                <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <Shield className="w-6 h-6 text-white relative z-10" />
               </div>
               <div className="min-w-0">
-                <h1 className="font-bold text-lg text-sidebar-foreground truncate">HSE System</h1>
-                <p className="text-xs text-sidebar-foreground/70 truncate">دانیال استیل</p>
+                <h1 className="font-bold text-lg text-sidebar-foreground tracking-tight">HSE System</h1>
+                <p className="text-xs font-medium text-sidebar-foreground/60 uppercase tracking-wider">Danial Steel</p>
               </div>
             </div>
           </div>
 
-          {/* User Info with enhanced design */}
-          <div className="p-4 border-b border-sidebar-border/30 bg-sidebar-accent/10">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-hse-info to-primary rounded-full flex items-center justify-center shadow-medium">
+          {/* User Info */}
+          <div className="p-5 border-b border-white/5">
+            <div className="flex items-center gap-4 bg-black/20 rounded-2xl p-3 shadow-inner">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-full flex items-center justify-center shadow-md">
                 <User className="w-5 h-5 text-white" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-sm text-sidebar-foreground truncate">{currentUser?.name}</p>
-                <p className="text-xs text-sidebar-foreground/60 truncate">{currentUser?.role}</p>
+                <p className="text-xs text-sidebar-foreground/50 truncate capitalize">{currentUser?.role}</p>
               </div>
             </div>
           </div>
 
-          {/* Enhanced Navigation */}
-          <nav className="p-4 space-y-1 overflow-y-auto" style={{maxHeight: 'calc(100vh - 250px)'}}>
+          {/* Navigation */}
+          <nav className="flex-1 p-4 space-y-1 overflow-y-auto custom-scrollbar">
             {getMenuItems().map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -1021,31 +1026,31 @@ const HSEManagementPanel = () => {
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-right transition-all text-sm group ${
+                  className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl text-right transition-all text-sm group ${
                     isActive
-                      ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-medium scale-[1.02]'
-                      : 'text-sidebar-foreground hover:bg-sidebar-accent hover:scale-[1.01]'
+                      ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30 translate-x-[-4px]'
+                      : 'text-sidebar-foreground/80 hover:bg-white/5 hover:text-sidebar-foreground'
                   }`}
                 >
-                  <div className={`p-1.5 rounded-lg transition-all ${
+                  <div className={`p-2 rounded-lg transition-all ${
                     isActive 
-                      ? 'bg-white/20' 
-                      : 'bg-sidebar-accent/50 group-hover:bg-sidebar-accent'
+                      ? 'bg-white/20 text-white' 
+                      : 'bg-black/10 text-sidebar-foreground/60 group-hover:bg-white/10 group-hover:text-sidebar-foreground'
                   }`}>
                     <Icon className="w-4 h-4 flex-shrink-0" />
                   </div>
-                  <span className="text-sm font-medium truncate">{item.label}</span>
+                  <span className="font-medium tracking-wide">{item.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          {/* Enhanced Logout */}
-          <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-sidebar-border/30 bg-sidebar-background/90 backdrop-blur-sm">
+          {/* Logout */}
+          <div className="p-4 border-t border-white/5 bg-black/10">
             <Button
               onClick={handleLogout}
               variant="ghost"
-              className="w-full justify-start gap-3 text-sm text-sidebar-foreground hover:bg-sidebar-accent transition-all hover:scale-[1.01]"
+              className="w-full justify-start gap-3 text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-white/10 rounded-xl transition-all"
             >
               <LogOut className="w-4 h-4" />
               {t('common.logout')}
@@ -1054,9 +1059,9 @@ const HSEManagementPanel = () => {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 lg:mr-64 w-full">
+        <div className="flex-1 lg:mr-64 w-full bg-slate-50 dark:bg-slate-900">
           {/* Enhanced Header Bar */}
-          <div className="bg-card/95 backdrop-blur-md border-b border-border/50 p-4 shadow-soft sticky top-0 z-20">
+          <div className="bg-white/70 dark:bg-black/50 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 p-5 shadow-sm sticky top-0 z-20 transition-all">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 {/* منوی موبایل */}
