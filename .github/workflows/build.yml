@@ -137,6 +137,7 @@ jobs:
       - name: Build APK (release, unsigned)
         run: |
           cd android
+          curl -L -o gradle/wrapper/gradle-wrapper.jar https://raw.githubusercontent.com/gradle/gradle/v8.14.3/gradle/wrapper/gradle-wrapper.jar
           chmod +x gradlew
           ./gradlew assembleRelease
 
