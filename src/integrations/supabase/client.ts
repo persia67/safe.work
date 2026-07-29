@@ -12,6 +12,53 @@ type AnyObj = Record<string, any>;
 
 type Filter = { col: string; op: string; val: any };
 
+enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo: auth.currentUser?.providerData?.map(provider => ({
+        providerId: provider.providerId,
+        email: provider.email,
+      })) || []
+    },
+    operationType,
+    path
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  return new Error(JSON.stringify(errInfo));
+}
+
 class FirebaseQueryBuilder<T = any> implements PromiseLike<{ data: T | null; error: any }> {
   private filters: Filter[] = [];
   private orderCol?: string;
@@ -104,8 +151,9 @@ class FirebaseQueryBuilder<T = any> implements PromiseLike<{ data: T | null; err
 
       return { data: null, error: { message: 'Unknown mode' } };
     } catch (e: any) {
-      console.error(e);
-      return { data: null, error: { message: e?.message || String(e) } };
+      const opType = this.mode === 'select' ? OperationType.GET : (this.mode === 'delete' ? OperationType.DELETE : OperationType.WRITE);
+      const err = handleFirestoreError(e, opType, this.table);
+      return { data: null, error: { message: err.message } };
     }
   }
 
