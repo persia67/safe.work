@@ -17,7 +17,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
 import { Plus, Search, Eye, Edit, Trash2, TrendingUp, AlertTriangle, Activity, Brain, Calendar, User, Stethoscope, BarChart3, Target, CheckCircle, FileText, ClipboardList, ArrowLeft, Building2 } from 'lucide-react';
 import { formatPersianDate, gregorianToPersian, persianToGregorian } from '@/lib/dateUtils';
-import OccupationalHealthRecordForm from './OccupationalHealthRecordForm';
+
 const PersonnelHealthFile = lazy(() => import('./PersonnelHealthFile'));
 
 interface HealthExamination {
@@ -70,8 +70,8 @@ const HealthExaminationsContent = () => {
   const [aiAnalysisLoading, setAiAnalysisLoading] = useState(false);
   const [isMedicalOfficer, setIsMedicalOfficer] = useState(false);
   const [activeMainTab, setActiveMainTab] = useState('personnel-file');
-  const [showFullForm, setShowFullForm] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState<any>(null);
+  const [viewRecordModalOpen, setViewRecordModalOpen] = useState(false);
   const [occupationalSearchTerm, setOccupationalSearchTerm] = useState('');
   const { toast } = useToast();
 
@@ -420,42 +420,6 @@ const HealthExaminationsContent = () => {
     record.employee_id.toLowerCase().includes(occupationalSearchTerm.toLowerCase()) ||
     (record.national_code?.toLowerCase().includes(occupationalSearchTerm.toLowerCase()) ?? false)
   );
-
-  // If viewing full form
-  if (showFullForm) {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center gap-4">
-          <Button variant="outline" onClick={() => {
-            setShowFullForm(false);
-            setSelectedRecord(null);
-          }}>
-            <ArrowLeft className="w-4 h-4 ml-2" />
-            بازگشت به لیست
-          </Button>
-          <h2 className="text-lg font-semibold">
-            {selectedRecord ? 'ویرایش پرونده سلامت شغلی' : 'ثبت پرونده سلامت شغلی جدید'}
-          </h2>
-        </div>
-        <OccupationalHealthRecordForm
-          existingRecord={selectedRecord}
-          onSave={() => {
-            setShowFullForm(false);
-            setSelectedRecord(null);
-            fetchOccupationalRecords();
-            toast({
-              title: 'موفقیت',
-              description: 'پرونده سلامت شغلی ذخیره شد'
-            });
-          }}
-          onCancel={() => {
-            setShowFullForm(false);
-            setSelectedRecord(null);
-          }}
-        />
-      </div>
-    );
-  }
 
   if (loading) {
     return <div className="p-6">در حال بارگذاری...</div>;
@@ -1002,10 +966,6 @@ const HealthExaminationsContent = () => {
                 className="pr-10"
               />
             </div>
-            <Button onClick={() => setShowFullForm(true)} className="gap-2">
-              <Plus className="w-4 h-4" />
-              ثبت پرونده جدید
-            </Button>
           </div>
 
           {/* Stats Cards */}
@@ -1085,7 +1045,7 @@ const HealthExaminationsContent = () => {
                       <th className="p-4 text-right">نوع معاینه</th>
                       <th className="p-4 text-right">تاریخ معاینه</th>
                       <th className="p-4 text-right">وضعیت</th>
-                      <th className="p-4 text-right">عملیات</th>
+                      <th className="p-4 text-right">مشاهده</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1094,10 +1054,7 @@ const HealthExaminationsContent = () => {
                         <td colSpan={8} className="p-8 text-center text-muted-foreground">
                           <div className="flex flex-col items-center gap-2">
                             <FileText className="w-12 h-12 opacity-30" />
-                            <p>هیچ پرونده‌ای ثبت نشده است</p>
-                            <Button variant="outline" size="sm" onClick={() => setShowFullForm(true)}>
-                              ثبت اولین پرونده
-                            </Button>
+                            <p>هیچ پرونده‌ای یافت نشد</p>
                           </div>
                         </td>
                       </tr>
@@ -1129,43 +1086,27 @@ const HealthExaminationsContent = () => {
                             </Badge>
                           </td>
                           <td className="p-4">
-                            <div className="flex items-center gap-2">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={async () => {
-                                  // Fetch full record
-                                  const { data } = await supabase
-                                    .from('occupational_health_records')
-                                    .select('*')
-                                    .eq('id', record.id)
-                                    .single();
-                                  if (data) {
-                                    setSelectedRecord(data);
-                                    setShowFullForm(true);
-                                  }
-                                }}
-                              >
-                                <Eye className="w-4 h-4" />
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={async () => {
-                                  const { data } = await supabase
-                                    .from('occupational_health_records')
-                                    .select('*')
-                                    .eq('id', record.id)
-                                    .single();
-                                  if (data) {
-                                    setSelectedRecord(data);
-                                    setShowFullForm(true);
-                                  }
-                                }}
-                              >
-                                <Edit className="w-4 h-4" />
-                              </Button>
-                            </div>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={async () => {
+                                const { data } = await supabase
+                                  .from('occupational_health_records')
+                                  .select('*')
+                                  .eq('id', record.id)
+                                  .single();
+                                if (data) {
+                                  setSelectedRecord(data);
+                                  setViewRecordModalOpen(true);
+                                } else {
+                                  setSelectedRecord(record);
+                                  setViewRecordModalOpen(true);
+                                }
+                              }}
+                            >
+                              <Eye className="w-4 h-4 ml-1" />
+                              مشاهده
+                            </Button>
                           </td>
                         </tr>
                       ))
@@ -1177,6 +1118,35 @@ const HealthExaminationsContent = () => {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Read-only details dialog */}
+      <Dialog open={viewRecordModalOpen} onOpenChange={setViewRecordModalOpen}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>جزئیات پرونده سلامت شغلی</DialogTitle>
+          </DialogHeader>
+          {selectedRecord && (
+            <div className="space-y-4 py-2 text-sm">
+              <div className="grid grid-cols-2 gap-4 p-4 bg-muted/20 rounded-lg">
+                <div><strong>نام و نام خانوادگی:</strong> {selectedRecord.employee_name || '-'}</div>
+                <div><strong>کد پرسنلی:</strong> {selectedRecord.employee_id || '-'}</div>
+                <div><strong>کد ملی:</strong> {selectedRecord.national_code || '-'}</div>
+                <div><strong>جنسیت:</strong> {selectedRecord.gender || '-'}</div>
+                <div><strong>نوع معاینه:</strong> {selectedRecord.examination_type || '-'}</div>
+                <div><strong>تاریخ معاینه:</strong> {formatPersianDate(selectedRecord.examination_date)}</div>
+                <div><strong>پزشک معاینه‌کننده:</strong> {selectedRecord.examiner_name || '-'}</div>
+                <div><strong>نظریه نهایی:</strong> <Badge>{selectedRecord.fitness_status || '-'}</Badge></div>
+              </div>
+              {selectedRecord.final_opinion_details && (
+                <div className="p-3 bg-muted/10 rounded">
+                  <strong>توضیحات نظریه نهایی:</strong>
+                  <p className="mt-1">{selectedRecord.final_opinion_details}</p>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
