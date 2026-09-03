@@ -23,10 +23,12 @@ export const supabase = {
 
   auth: {
     async getSession() {
-      return localGetSession();
+      const res = await localGetSession();
+      return { data: { session: res?.session ?? null }, error: null };
     },
     async getUser() {
-      return localGetUser();
+      const res = await localGetUser();
+      return { data: { user: res?.user ?? null }, error: null };
     },
     onAuthStateChange(cb: (event: string, session: any) => void) {
       return localOnAuthChange(cb);
@@ -34,10 +36,10 @@ export const supabase = {
     async signInWithPassword({ email, password }: { email: string; password: string }) {
       const res = await localSignIn(email, password);
       if (res.error) {
-        return { data: null, error: res.error };
+        return { data: { session: null, user: null }, error: res.error };
       }
       return {
-        data: { session: res.session, user: res.session?.user ?? null },
+        data: { session: res.session ?? null, user: res.session?.user ?? null },
         error: null,
       };
     },
@@ -51,10 +53,10 @@ export const supabase = {
       };
       const res = await localSignUp(email, password, meta);
       if (res.error) {
-        return { data: null, error: res.error };
+        return { data: { session: null, user: null }, error: res.error };
       }
       return {
-        data: { user: res.user, session: res.session },
+        data: { user: res.user ?? null, session: res.session ?? null },
         recoveryCode: res.recoveryCode,
         error: null,
       };
@@ -64,7 +66,7 @@ export const supabase = {
       return { error: null };
     },
     async setSession() {
-      return { data: null, error: null };
+      return { data: { session: null, user: null }, error: null };
     },
     async resetPasswordForEmail(_email: string) {
       return { data: {}, error: null };

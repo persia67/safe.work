@@ -42,7 +42,8 @@ import {
   Loader2,
   Wifi,
   WifiOff,
-  Cloud
+  Cloud,
+  Menu
 } from 'lucide-react';
 // Lazy load heavy tab content components to reduce initial bundle size
 const DashboardContent = lazy(() => import('./DashboardContent'));
@@ -87,6 +88,7 @@ const HSEManagementPanel = () => {
   const { isOnline, pendingCount, syncNow } = useOfflineSync();
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [userRole, setUserRole] = useState<string>('viewer');
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
   const [activeTab, setActiveTab] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab');
@@ -989,30 +991,30 @@ const HSEManagementPanel = () => {
     <div className="min-h-screen bg-background text-foreground w-full" dir="rtl">
       <div className="flex w-full min-h-screen">
         {/* Enhanced Sidebar */}
-        <div className="hidden lg:flex flex-col w-64 bg-sidebar-background/80 backdrop-blur-2xl border-l border-white/10 h-screen fixed right-0 top-0 shadow-2xl z-30">
+        <div className={`hidden lg:flex flex-col w-64 bg-slate-900 text-slate-100 dark:bg-slate-950 border-l border-slate-800 shadow-2xl h-screen fixed right-0 top-0 z-30 transition-all duration-300 ${isDesktopSidebarOpen ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0 pointer-events-none'}`}>
           {/* Header */}
-          <div className="p-6 border-b border-white/5 bg-gradient-to-br from-sidebar-accent/10 to-transparent">
+          <div className="p-6 border-b border-slate-800/80 bg-gradient-to-br from-indigo-900/30 to-transparent flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden group">
                 <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
                 <Shield className="w-6 h-6 text-white relative z-10" />
               </div>
               <div className="min-w-0">
-                <h1 className="font-bold text-lg text-sidebar-foreground tracking-tight">HSE System</h1>
-                <p className="text-xs font-medium text-sidebar-foreground/60 uppercase tracking-wider">Danial Steel</p>
+                <h1 className="font-bold text-lg text-white tracking-tight">HSE System</h1>
+                <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Danial Steel</p>
               </div>
             </div>
           </div>
 
           {/* User Info */}
-          <div className="p-5 border-b border-white/5">
-            <div className="flex items-center gap-4 bg-black/20 rounded-2xl p-3 shadow-inner">
+          <div className="p-5 border-b border-slate-800/80">
+            <div className="flex items-center gap-4 bg-slate-800/60 rounded-2xl p-3 shadow-inner">
               <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-full flex items-center justify-center shadow-md">
                 <User className="w-5 h-5 text-white" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-sm text-sidebar-foreground truncate">{currentUser?.name}</p>
-                <p className="text-xs text-sidebar-foreground/50 truncate capitalize">{currentUser?.role}</p>
+                <p className="font-semibold text-sm text-slate-100 truncate">{currentUser?.name}</p>
+                <p className="text-xs text-slate-400 truncate capitalize">{currentUser?.role}</p>
               </div>
             </div>
           </div>
@@ -1029,13 +1031,13 @@ const HSEManagementPanel = () => {
                   className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl text-right transition-all text-sm group ${
                     isActive
                       ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30 translate-x-[-4px]'
-                      : 'text-sidebar-foreground/80 hover:bg-white/5 hover:text-sidebar-foreground'
+                      : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
                   }`}
                 >
                   <div className={`p-2 rounded-lg transition-all ${
                     isActive 
                       ? 'bg-white/20 text-white' 
-                      : 'bg-black/10 text-sidebar-foreground/60 group-hover:bg-white/10 group-hover:text-sidebar-foreground'
+                      : 'bg-slate-800 text-slate-400 group-hover:bg-slate-700 group-hover:text-white'
                   }`}>
                     <Icon className="w-4 h-4 flex-shrink-0" />
                   </div>
@@ -1046,11 +1048,11 @@ const HSEManagementPanel = () => {
           </nav>
 
           {/* Logout */}
-          <div className="p-4 border-t border-white/5 bg-black/10">
+          <div className="p-4 border-t border-slate-800/80 bg-slate-950/50">
             <Button
               onClick={handleLogout}
               variant="ghost"
-              className="w-full justify-start gap-3 text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-white/10 rounded-xl transition-all"
+              className="w-full justify-start gap-3 text-sm text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-xl transition-all"
             >
               <LogOut className="w-4 h-4" />
               {t('common.logout')}
@@ -1059,22 +1061,27 @@ const HSEManagementPanel = () => {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 lg:mr-64 w-full bg-slate-50 dark:bg-slate-900">
+        <div className={`flex-1 w-full bg-slate-50 dark:bg-slate-900 transition-all duration-300 ${isDesktopSidebarOpen ? 'lg:mr-64' : 'lg:mr-0'}`}>
           {/* Enhanced Header Bar */}
           <div className="bg-white/70 dark:bg-black/50 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 p-5 shadow-sm sticky top-0 z-20 transition-all">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-4 flex-1 min-w-0">
-                {/* منوی موبایل */}
+                {/* دکمه منوی اصلی (موبایل و دسکتاپ) */}
                 <Button 
                   variant="outline" 
                   size="icon"
-                  className="lg:hidden h-9 w-9 flex-shrink-0 hover:scale-105 transition-transform"
+                  className="h-9 w-9 flex-shrink-0 hover:scale-105 transition-transform"
                   onClick={() => {
-                    const sidebar = document.getElementById('mobile-sidebar');
-                    if (sidebar) sidebar.classList.remove('hidden');
+                    if (window.innerWidth >= 1024) {
+                      setIsDesktopSidebarOpen(prev => !prev);
+                    } else {
+                      const sidebar = document.getElementById('mobile-sidebar');
+                      if (sidebar) sidebar.classList.remove('hidden');
+                    }
                   }}
+                  title="منوی اصلی"
                 >
-                  <Settings className="w-4 h-4" />
+                  <Menu className="w-5 h-5" />
                 </Button>
                 
                 <div className="flex items-center gap-3">
