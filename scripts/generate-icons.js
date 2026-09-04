@@ -6,7 +6,10 @@ import pngToIco from 'png-to-ico';
 const SOURCE_IMAGE = path.join(process.cwd(), 'src/assets/images/danial_steel_hse_icon_1784310847898.jpg');
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
 const DIST_DIR = path.join(process.cwd(), 'dist');
+const BUILD_DIR = path.join(process.cwd(), 'build');
 const ANDROID_RES_DIR = path.join(process.cwd(), 'android/app/src/main/res');
+const WINDOWS_RES_DIR = path.join(process.cwd(), 'windows/runner/resources');
+const ASSETS_ICON_DIR = path.join(process.cwd(), 'assets/icon');
 
 async function main() {
   console.log(`Starting asset generation from source: ${SOURCE_IMAGE}`);
@@ -53,6 +56,19 @@ async function main() {
       console.log(`- Copied 512x512 icon to ${path.join(DIST_DIR, 'icon.png')}`);
     }
 
+    // Copy to build/ directory (electron-builder default buildResources)
+    if (!fs.existsSync(BUILD_DIR)) {
+      fs.mkdirSync(BUILD_DIR, { recursive: true });
+    }
+    fs.copyFileSync(imageCache[512], path.join(BUILD_DIR, 'icon.png'));
+    console.log(`- Copied 512x512 icon to ${path.join(BUILD_DIR, 'icon.png')}`);
+
+    // Copy to assets/icon/app_icon.png if folder exists
+    if (fs.existsSync(ASSETS_ICON_DIR)) {
+      fs.copyFileSync(imageCache[512], path.join(ASSETS_ICON_DIR, 'app_icon.png'));
+      console.log(`- Copied 512x512 icon to ${path.join(ASSETS_ICON_DIR, 'app_icon.png')}`);
+    }
+
     // 3. Generate Windows installer and favicons using png-to-ico
     console.log('Compiling Windows multi-resolution .ico files...');
     // We pass only standard Windows .ico resolutions: 256, 48, 32, 16
@@ -71,10 +87,20 @@ async function main() {
     fs.writeFileSync(publicFaviconPath, icoBuffer);
     console.log(`- Created public/icon.ico and public/favicon.ico`);
 
+    // Write to build/ directory
+    fs.writeFileSync(path.join(BUILD_DIR, 'icon.ico'), icoBuffer);
+    fs.writeFileSync(path.join(BUILD_DIR, 'favicon.ico'), icoBuffer);
+    console.log(`- Created build/icon.ico and build/favicon.ico`);
+
     if (fs.existsSync(DIST_DIR)) {
       fs.writeFileSync(path.join(DIST_DIR, 'icon.ico'), icoBuffer);
       fs.writeFileSync(path.join(DIST_DIR, 'favicon.ico'), icoBuffer);
       console.log(`- Copied .ico files to dist/`);
+    }
+
+    if (fs.existsSync(WINDOWS_RES_DIR)) {
+      fs.writeFileSync(path.join(WINDOWS_RES_DIR, 'app_icon.ico'), icoBuffer);
+      console.log(`- Copied .ico file to ${path.join(WINDOWS_RES_DIR, 'app_icon.ico')}`);
     }
 
     // 4. Update Android Resource Launchers

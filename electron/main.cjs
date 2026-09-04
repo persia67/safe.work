@@ -1,5 +1,6 @@
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
+const fs = require('fs');
 const isDev = process.env.NODE_ENV === 'development';
 
 // Keep a global reference of the window object
@@ -18,7 +19,9 @@ function createWindow() {
       enableRemoteModule: false,
       preload: path.join(__dirname, 'preload.cjs')
     },
-    icon: path.join(__dirname, '../public/favicon.ico'),
+    icon: fs.existsSync(path.join(__dirname, '../public/icon.png'))
+      ? path.join(__dirname, '../public/icon.png')
+      : path.join(__dirname, '../public/favicon.ico'),
     titleBarStyle: 'default',
     show: false
   });
